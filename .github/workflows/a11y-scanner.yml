@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Scan with github/accessibility-scanner
-        uses: github/accessibility-scanner@v2
+        uses: github/accessibility-scanner@7866232dda98e447fed8ec0d7798b322d888fd27 # v2.12.0
         with:
           urls: |
             https://mgifford.github.io/contrast-plus/
