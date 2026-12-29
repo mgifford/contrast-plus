@@ -24,7 +24,7 @@ All coding agents working on this repository **must read [`AGENTS.md`](../AGENTS
 | `bluesky-likes.js` | Bluesky social integration script |
 | `package.json` | Defines lint/spell-check/a11y scripts (no build step) |
 | `cspell.json` | Spell-check configuration |
-| `.github/workflows/` | CI workflows: HTML validation, axe scan, quality checks |
+| `.github/workflows/` | CI workflows: HTML validation, Playwright and axe-core tests, quality checks |
 
 ## Tech Stack
 

@@ -794,14 +794,8 @@ select, .small-select {
 }
 
 .status-pass {
-  background: #16a34a; /* green */
+  background: #15803d; /* 5:1 contrast with white, in both themes */
   color: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  .status-pass {
-    color: #c0ffc8;
-  }
 }
 
 .status-fail {
@@ -840,13 +834,6 @@ select, .small-select {
 .focus-candidate .result-swatch { width: 34px; height: 34px; border-radius: 6px; }
 .focus-candidate-meta { display: flex; flex-direction: column; gap: 0.3rem; }
 .focus-candidate .btn { padding: 0.25rem 0.45rem; font-size: 0.85rem; }
-
-
-@media (prefers-color-scheme: dark) {
-  .status-fail {
-    color: #ffb3b3;
-  }
-}
 
 .error-box {
   padding: 0.5rem 0.75rem;

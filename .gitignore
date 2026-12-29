@@ -24,6 +24,8 @@ dist/
 build/
 out/
 coverage/
+playwright-report/
+test-results/
 .cache/
 .parcel-cache/
 

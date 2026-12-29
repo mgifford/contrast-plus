@@ -82,7 +82,7 @@ When relevant to the subject of the report, the finished report records results 
 
 - `npm run check` for HTML validation and spell checking
 - `npm test` for the Node test suite
-- `npm run serve` followed by `npm run test:a11y` for a local accessibility smoke test against `http://localhost:8005/`
+- `npm run test:a11y` for the Playwright and axe-core accessibility tests
 
 If one of these checks is not relevant or could not be run, the report says so plainly and explains why.
 
