@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@playwright/mcp@0.0.88",
+        "--isolated",
+        "--allowed-origins",
+        "http://localhost:8005;http://127.0.0.1:8005"
+      ]
+    }
+  }
+}

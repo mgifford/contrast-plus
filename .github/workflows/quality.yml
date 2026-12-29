@@ -24,6 +24,8 @@ jobs:
           cache: npm
 
       - name: Install dependencies
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
         run: npm ci
 
       - name: JavaScript tests
@@ -40,39 +42,17 @@ jobs:
             "**/*.md" "**/*.html" \
             "!node_modules/**"
 
-      - name: Start local server
-        run: |
-          python3 -m http.server 4173 >/tmp/ci-server.log 2>&1 &
-          echo $! > /tmp/server.pid
+      - name: Accessibility tests (Playwright and axe-core)
+        run: npm run test:a11y
 
-      - name: Wait for server readiness
-        if: always()
-        run: |
-          if [ ! -f /tmp/server.pid ]; then
-            echo "Server not started; skipping readiness check." && exit 0
-          fi
-          for i in {1..12}; do
-            if curl -fsS http://127.0.0.1:4173 >/dev/null; then exit 0; fi
-            sleep 2
-          done
-          echo "Server did not start" >&2
-          exit 1
-
-      - name: Accessibility scan (home)
-        if: always()
-        run: |
-          if [ -f /tmp/server.pid ]; then
-            npx --yes pa11y http://127.0.0.1:4173/ --standard WCAG2AA --timeout 60000 --runners chromium --chromium-args '--no-sandbox' || true
-          else
-            echo "Skipping pa11y: server not running."
-          fi
-
-      - name: Accessibility scan (test page)
-        if: always()
-        run: |
-          if [ -f /tmp/server.pid ]; then
-            npx --yes pa11y http://127.0.0.1:4173/test-apca.html --standard WCAG2AA --timeout 60000 --runners chromium --chromium-args '--no-sandbox' || true
-          fi
+      - name: Upload accessibility report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Static security checks (basic)
         run: |
@@ -95,17 +75,3 @@ jobs:
           fail: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload server log on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-log
-          path: /tmp/ci-server.log
-
-      - name: Stop local server
-        if: always()
-        run: |
-          if [ -f /tmp/server.pid ]; then
-            kill "$(cat /tmp/server.pid)" || true
-          fi

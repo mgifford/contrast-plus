@@ -150,7 +150,7 @@ This section documents which AI tools have been used in this project, what they 
 
 #### Claude Code (Anthropic)
 - **What it is**: Anthropic's coding agent.
-- **What it was used for**: Fixing the accessibility scanner and link checker workflow actions to exact commits.
+- **What it was used for**: Fixing the accessibility scanner and link checker workflow actions to exact commits. Replacing pa11y with Playwright and axe-core tests, and correcting the color contrast and button names those tests found.
 - **Scope**: Development tooling only. Not used at runtime.
 
 #### GitHub Accessibility Scanner (AI-powered CI tool)

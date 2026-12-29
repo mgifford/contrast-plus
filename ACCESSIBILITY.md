@@ -9,7 +9,7 @@ We believe accessibility is a subset of quality. contrast-plus is a public-facin
 | Metric | Status / Value |
 | :--- | :--- |
 | **Open A11y Issues** | [View open accessibility issues](https://github.com/mgifford/contrast-plus/labels/accessibility) |
-| **Automated Test Pass Rate** | Monitored via axe scan in CI ([view workflow](.github/workflows/)) |
+| **Automated Test Pass Rate** | Monitored via Playwright and axe-core tests in CI ([view workflow](.github/workflows/)) |
 | **A11y PRs Merged (MTD)** | Tracked in [project insights](https://github.com/mgifford/contrast-plus/pulse) |
 | **Browser Support** | Last 2 major versions of Chrome, Firefox, Safari |
 
@@ -43,7 +43,7 @@ Please [open an issue](https://github.com/mgifford/contrast-plus/issues/new) whe
 CI workflows run on every pull request and on a monthly schedule:
 
 - **HTML validation** – checks well-formed markup and valid attributes.
-- **Axe accessibility scan** – runs `axe-core` against the live GitHub Pages deployment to flag WCAG violations.
+- **Playwright and axe-core tests** – run `axe-core` on both pages in light and dark themes, with several tool states, and check for sideways scrolling at 320 pixels. Any WCAG A or AA violation fails the build.
 - **Spell check** – validates spelling in HTML and Markdown with `cspell`.
 
 See [`.github/workflows/`](.github/workflows/) for the current workflow definitions.
@@ -116,20 +116,28 @@ Full reference: [CI/CD Accessibility Best Practices](https://github.com/mgifford
 Run audits locally before pushing. This is the fastest feedback loop and keeps CI noise low.
 
 ```bash
-# Serve the site locally (matches GitHub Pages behavior)
-npm run serve   # python3 -m http.server 8005
-
-# Then, in a second terminal:
-npm run test:a11y   # pa11y scan against http://localhost:8005/
+npm ci
+npx playwright install chromium   # once, to download the test browser
+npm run test:a11y   # Playwright and axe-core; starts its own local server
 npm run check       # HTML validation + spell check
 ```
+
+The tests live in [`tests/a11y/`](tests/a11y/). Two things to know:
+
+- The preview boxes show the visitor's own colors, so color contrast failures inside them are excused when the default colors are used. Every other rule still applies there.
+- Results that `axe-core` cannot decide are listed as "needs review" in the HTML report. They do not fail the build, and a person needs to check them.
+
+Automated tests find only some barriers. They do not show that the tool meets WCAG.
+
+### Exploring with Playwright MCP (optional)
+
+[`.mcp.json`](.mcp.json) sets up [Playwright MCP](https://github.com/microsoft/playwright-mcp), which lets an AI coding tool open the local site and try it with the keyboard. Run `npm run serve` first: it is set to load only the local site at port 8005. That setting avoids accidents but is not a security barrier, so review what the tool asks to do. It is a development aid only: CI does not use it, and its observations are not test results. Turn anything useful it finds into a Playwright test.
 
 ### Workflows in this repository
 
 | Workflow file | Trigger | What it checks |
 |---|---|---|
-| `quality.yml` | Push to `main`, every PR | HTML validation, spell check, pa11y (WCAG 2 AA), link check, basic security |
-| `axe-scan.yml` | Push to `main`, monthly | axe-core scan of both pages |
+| `quality.yml` | Push to `main`, every PR | HTML validation, spell check, Playwright and axe-core tests (WCAG 2.2 A and AA), link check, basic security |
 | `a11y-scanner.yml` | Monthly, manual dispatch | GitHub AI accessibility scanner against the live GitHub Pages site |
 
 All workflow definitions live in [`.github/workflows/`](.github/workflows/).
@@ -145,7 +153,7 @@ All workflow definitions live in [`.github/workflows/`](.github/workflows/).
 
 When adding new interactive features or pages, update CI accordingly:
 
-1. **Add the new URL** to the `urls` list in `a11y-scanner.yml` and to the axe-core scan steps in `axe-scan.yml`.
+1. **Add the new URL** to the `urls` list in `a11y-scanner.yml` and a test in `tests/a11y/axe.spec.js`.
 2. **Test both light and dark themes** — the `prefers-color-scheme` media query affects contrast values.
 3. **Test on mobile viewport sizes** — layout changes can introduce new accessibility issues.
 4. **Export structured JSON reports** when doing deep audits so findings are reviewable and traceable.
@@ -153,7 +161,6 @@ When adding new interactive features or pages, update CI accordingly:
 ### Alternative tools and resources
 
 - **[Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)** — enforce 100% accessibility and performance scores as a quality gate.
-- **[Playwright + axe-core](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright)** — dynamic testing including open menus, modals, and theme emulation.
 - **[AccessLint](https://github.com/accesslint)** — inline PR comments without a full CI run.
 - **[Open-Scans](https://github.com/mgifford/open-scans)** — external scans using multiple engines against a live URL.
 - **[CivicActions: Scaling Automation](https://accessibility.civicactions.com/posts/how-we-scale-inclusive-website-content-with-automated-testing-and-open-source-tools)** — enterprise-scale a11y philosophy.
@@ -241,7 +248,7 @@ Lc values are signed (positive = dark-on-light, negative = light-on-dark); only 
 ### Contrast testing checklist
 
 #### Automated
-- [ ] Run axe-core `color-contrast` rule against all pages (`npm run test:a11y`)
+- [ ] Run the axe-core tests against all pages (`npm run test:a11y`)
 - [ ] Run `color-contrast-enhanced` rule for AAA coverage
 - [ ] Validate focus indicator contrast via axe `focus-order-semantics` and `focus-visible` rules
 
